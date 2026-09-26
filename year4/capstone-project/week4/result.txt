@@ -1,0 +1,15 @@
+LD_LIBRARY_PATH=. ./ptrace_call 1931                                       <
+Attach to PID: 1931
+[+] Target stopped (signal 19)
+[*] Current RIP: 0x75faf9980097
+[*] Current RSP: 0x7ffc6857fae8
+[*] Original code at RIP: 0x972fffff0013d48
+[+] Local libc base: 0x7d07d08e5000
+[+] Remote libc base: 0x75faf990f000
+[+] Local getpid addr: 0x137472517363424
+[+] Remote getpid addr: 0x129720789432032
+[+] getpid() returned: 1931
+[+] Expected PID:      1931
+[+] Match: YES ✓
+[*] Original code and registers restored
+[*] Detached. Target continues running normally.
