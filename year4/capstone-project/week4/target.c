@@ -4,7 +4,6 @@
 int main()
 {
     printf("[target] PID: %d\n", getpid());
-    fflush(stdout);
     printf("wait a minute");
 
     while(1)
