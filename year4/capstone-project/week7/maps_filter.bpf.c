@@ -271,35 +271,42 @@ int BPF_KRETPROBE(trace_vfs_read_exit, ssize_t ret)
     __u32 safe_start = line_start & (SCAN_CAP - 1);
 
     // Verify safe_start + redact_len doesn't exceed scratch buffer.
-    if (safe_start + redact_len > SCAN_CAP) {
-        bpf_map_delete_elem(&inflight, &pid_tgid);
-        return 0;
-    }
+    // if (safe_start + 128 > SCAN_CAP) {
+    //     bpf_map_delete_elem(&inflight, &pid_tgid);
+    //     return 0;
+    // }
+    
+    // char spaces[128];
+    // #pragma clang loop unroll(full)
+    // for (int s = 0; s < 128; s++)
+    //     spaces[s] = ' ';
 
-    // Use a stack-allocated spaces buffer as the write source — this
-    // completely sidesteps the map_value bounds problem. The verifier
-    // can trivially prove a fixed-size stack array is valid, with no
-    // dependency on safe_start, redact_len, or any map pointer state
-    // that might have been invalidated by bpf_loop() helper calls.
-    // 256 bytes on the BPF stack is within the 512-byte limit.
-    char spaces[256] = {};
-    // Fill with spaces using a pragma-unrolled loop (compile-time constant).
+    // bpf_probe_write_user(
+    //     (void *)(long)(info->buf + safe_start),
+    //     spaces,
+    //     128);
+
+    char spaces[256];
     #pragma clang loop unroll(full)
     for (int s = 0; s < 256; s++)
         spaces[s] = ' ';
-
-    // Clamp redact_len to array size — compile-time-constant upper bound
-    // the verifier can reason about directly without any map pointer math.
-    __u32 write_len = redact_len < 256 ? redact_len : 255;
-    if (write_len == 0) {
-        bpf_map_delete_elem(&inflight, &pid_tgid);
-        return 0;
+    
+    // Write 1: covers the first ~256 bytes from line start (lines 1+2)
+    if (safe_start + 256 <= SCAN_CAP) {
+        bpf_probe_write_user(
+            (void *)(long)(info->buf + safe_start),
+            spaces,
+            256);
     }
-
-    bpf_probe_write_user(
-        (void *)(long)(info->buf + safe_start),
-        spaces,
-        write_len);
+    
+    // Write 2: covers the next 256 bytes (line 3 and beyond)
+    __u32 safe_start2 = (safe_start + 256) & (SCAN_CAP - 1);
+    if (safe_start2 + 256 <= SCAN_CAP) {
+        bpf_probe_write_user(
+            (void *)(long)(info->buf + safe_start2),
+            spaces,
+            256);
+    }
 #endif
 
     struct event *e = bpf_ringbuf_reserve(&events, sizeof(*e), 0);

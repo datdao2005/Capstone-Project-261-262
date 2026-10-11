@@ -1,0 +1,27 @@
+adb shell -t /data/local/tmp/maps_filter
+maps_filter running. Target: jit_payload
+maps_filter running. Target: jit_payload
+ENABLE_WRITE=0 — detection only, no redaction yet.
+Flip ENABLE_WRITE to 1 in .bpf.c and rebuild for Stage 3.
+
+PID 3681   matched at offset=1482  length=101  — in-kernel redaction (ENABLE_WRITE=0, detect-only mode)
+
+
+before:
+7954c16ca000-7954c16cb000 ---p 00000000 00:00 0
+7954c16cb000-7954c16cc000 r--p 00000000 00:01 3364                       /memfd:jit_payload (deleted)
+7954c16cc000-7954c16cd000 r-xp 00000000 00:01 3364                       /memfd:jit_payload (deleted)
+7954c16cd000-7954c16ce000 r--p 00000000 00:01 3364                       /memfd:jit_payload (deleted)
+7954c173e000-7954c173f000 ---p 00000000 00:00 0
+7954c173f000-7954c1740000 ---p 00000000 00:00 0                          [anon:stack_and_tls:3644]
+after: 
+7954c15c4000-7954c16ca000 rw-p 00000000 00:00 0                          [anon:stack_and_tls:3645]
+7954c16ca000-7954c16cb000 ---p 00000000 00:00 0
+
+
+
+
+
+
+                                                                       [anon:stack_and_tls:3644]
+7954c1846000-7954c1847000 ---p 00000000 00:00 0
