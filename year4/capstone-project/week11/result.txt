@@ -1,0 +1,27 @@
+./shadow_page
+=== Week 11: userfaultfd Shadow Page Primitive ===
+
+[*] userfaultfd API initialized, features=0x11fff
+
+[*] shadow page mapped at 0x7de2c7980000 (PROT_NONE)
+[*] registered shadow page with userfaultfd
+
+--- Test 1: read shadow page (simulates integrity checker) ---
+[uffd] fault at 0x7de2c7980000  write=0  serving=CLEAN
+[read] got: CLEAN-ORIGINAL-CODEC
+
+--- Test 2: read shadow page again (simulates execution) ---
+[uffd] fault at 0x7de2c7980000  write=0  serving=HOOKED
+[read] got: HOOKED-PATCHED-CODEH
+
+--- Test 3: alternating serve (clean/hooked) ---
+[uffd] fault at 0x7de2c7980000  write=0  serving=CLEAN
+[read 0] got: CLEAN-ORIGINAL-CODEC
+[uffd] fault at 0x7de2c7980000  write=0  serving=HOOKED
+[read 1] got: HOOKED-PATCHED-CODEH
+[uffd] fault at 0x7de2c7980000  write=0  serving=CLEAN
+[read 2] got: CLEAN-ORIGINAL-CODEC
+[uffd] fault at 0x7de2c7980000  write=0  serving=HOOKED
+[read 3] got: HOOKED-PATCHED-CODEH
+
+=== Done ===
